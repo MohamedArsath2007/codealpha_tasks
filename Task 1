@@ -1,0 +1,204 @@
+export default function FlashcardQuizApp() {
+  const { useState } = React;
+
+  const [cards, setCards] = useState([
+    {
+      question: "What is HTML?",
+      answer: "HTML stands for HyperText Markup Language.",
+    },
+    {
+      question: "What is CSS used for?",
+      answer: "CSS is used for styling web pages.",
+    },
+    {
+      question: "What is JavaScript?",
+      answer: "JavaScript is a programming language for web development.",
+    },
+  ]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [questionInput, setQuestionInput] = useState("");
+  const [answerInput, setAnswerInput] = useState("");
+  const [editIndex, setEditIndex] = useState(null);
+
+  const currentCard = cards[currentIndex];
+
+  const nextCard = () => {
+    setCurrentIndex((prev) => (prev + 1) % cards.length);
+    setShowAnswer(false);
+  };
+
+  const prevCard = () => {
+    setCurrentIndex((prev) =>
+      prev === 0 ? cards.length - 1 : prev - 1
+    );
+    setShowAnswer(false);
+  };
+
+  const addCard = () => {
+    if (!questionInput || !answerInput) return;
+
+    const newCard = {
+      question: questionInput,
+      answer: answerInput,
+    };
+
+    setCards([...cards, newCard]);
+    setQuestionInput("");
+    setAnswerInput("");
+  };
+
+  const deleteCard = (index) => {
+    const updatedCards = cards.filter((_, i) => i !== index);
+    setCards(updatedCards);
+
+    if (currentIndex >= updatedCards.length) {
+      setCurrentIndex(0);
+    }
+  };
+
+  const startEdit = (index) => {
+    setEditIndex(index);
+    setQuestionInput(cards[index].question);
+    setAnswerInput(cards[index].answer);
+  };
+
+  const saveEdit = () => {
+    const updatedCards = [...cards];
+
+    updatedCards[editIndex] = {
+      question: questionInput,
+      answer: answerInput,
+    };
+
+    setCards(updatedCards);
+    setEditIndex(null);
+    setQuestionInput("");
+    setAnswerInput("");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6 flex flex-col items-center">
+      <div className="w-full max-w-2xl">
+        <h1 className="text-4xl font-bold text-center mb-6">
+          Flashcard Quiz App
+        </h1>
+
+        {cards.length > 0 ? (
+          <div className="bg-white shadow-xl rounded-3xl p-8 mb-6 text-center">
+            <h2 className="text-2xl font-semibold mb-4">
+              Card {currentIndex + 1} / {cards.length}
+            </h2>
+
+            <div className="min-h-[120px] flex items-center justify-center">
+              <p className="text-xl font-medium">
+                {showAnswer
+                  ? currentCard.answer
+                  : currentCard.question}
+              </p>
+            </div>
+
+            <button
+              onClick={() => setShowAnswer(!showAnswer)}
+              className="mt-4 px-5 py-2 rounded-2xl bg-black text-white hover:opacity-90"
+            >
+              {showAnswer ? "Hide Answer" : "Show Answer"}
+            </button>
+
+            <div className="flex justify-between mt-6 gap-4">
+              <button
+                onClick={prevCard}
+                className="flex-1 bg-gray-200 py-2 rounded-2xl hover:bg-gray-300"
+              >
+                Previous
+              </button>
+
+              <button
+                onClick={nextCard}
+                className="flex-1 bg-gray-900 text-white py-2 rounded-2xl hover:opacity-90"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white p-8 rounded-3xl shadow text-center mb-6">
+            <p>No flashcards available.</p>
+          </div>
+        )}
+
+        <div className="bg-white shadow-lg rounded-3xl p-6 mb-6">
+          <h2 className="text-2xl font-semibold mb-4">
+            {editIndex !== null ? "Edit Flashcard" : "Add Flashcard"}
+          </h2>
+
+          <input
+            type="text"
+            placeholder="Enter question"
+            value={questionInput}
+            onChange={(e) => setQuestionInput(e.target.value)}
+            className="w-full border p-3 rounded-2xl mb-4"
+          />
+
+          <textarea
+            placeholder="Enter answer"
+            value={answerInput}
+            onChange={(e) => setAnswerInput(e.target.value)}
+            className="w-full border p-3 rounded-2xl mb-4"
+          />
+
+          {editIndex !== null ? (
+            <button
+              onClick={saveEdit}
+              className="w-full bg-blue-600 text-white py-3 rounded-2xl hover:opacity-90"
+            >
+              Save Changes
+            </button>
+          ) : (
+            <button
+              onClick={addCard}
+              className="w-full bg-green-600 text-white py-3 rounded-2xl hover:opacity-90"
+            >
+              Add Flashcard
+            </button>
+          )}
+        </div>
+
+        <div className="bg-white shadow-lg rounded-3xl p-6">
+          <h2 className="text-2xl font-semibold mb-4">Manage Flashcards</h2>
+
+          <div className="space-y-4">
+            {cards.map((card, index) => (
+              <div
+                key={index}
+                className="border rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+              >
+                <div>
+                  <p className="font-semibold">Q: {card.question}</p>
+                  <p className="text-gray-600">A: {card.answer}</p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => startEdit(index)}
+                    className="px-4 py-2 bg-yellow-400 rounded-xl"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    onClick={() => deleteCard(index)}
+                    className="px-4 py-2 bg-red-500 text-white rounded-xl"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
