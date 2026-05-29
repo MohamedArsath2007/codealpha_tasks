@@ -1,0 +1,217 @@
+export default function FitnessTrackerApp() {
+  const { useState, useEffect } = React;
+
+  const [activities, setActivities] = useState([]);
+  const [formData, setFormData] = useState({
+    date: "",
+    steps: "",
+    workout: "",
+    duration: "",
+    calories: "",
+  });
+
+  useEffect(() => {
+    const savedData = localStorage.getItem("fitnessData");
+    if (savedData) {
+      setActivities(JSON.parse(savedData));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("fitnessData", JSON.stringify(activities));
+  }, [activities]);
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const addActivity = () => {
+    if (!formData.date || !formData.workout) {
+      alert("Please fill required fields");
+      return;
+    }
+
+    setActivities([...activities, formData]);
+
+    setFormData({
+      date: "",
+      steps: "",
+      workout: "",
+      duration: "",
+      calories: "",
+    });
+  };
+
+  const totalSteps = activities.reduce(
+    (sum, item) => sum + Number(item.steps || 0),
+    0
+  );
+
+  const totalCalories = activities.reduce(
+    (sum, item) => sum + Number(item.calories || 0),
+    0
+  );
+
+  const totalWorkoutTime = activities.reduce(
+    (sum, item) => sum + Number(item.duration || 0),
+    0
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="max-w-6xl mx-auto">
+
+        {/* HEADER */}
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl font-bold text-gray-800">
+            Fitness Tracker App
+          </h1>
+          <p className="text-gray-500 mt-2">
+            Track your daily fitness activities
+          </p>
+        </div>
+
+        {/* DASHBOARD */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+          <div className="bg-white rounded-3xl shadow-lg p-6">
+            <h2 className="text-xl font-semibold mb-4">Total Steps</h2>
+            <p className="text-4xl font-bold text-blue-600">
+              {totalSteps}
+            </p>
+            <div className="w-full bg-gray-200 rounded-full h-4 mt-4">
+              <div
+                className="bg-blue-500 h-4 rounded-full"
+                style={{ width: `${Math.min(totalSteps / 100, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-lg p-6">
+            <h2 className="text-xl font-semibold mb-4">Calories Burned</h2>
+            <p className="text-4xl font-bold text-red-500">
+              {totalCalories}
+            </p>
+            <div className="w-full bg-gray-200 rounded-full h-4 mt-4">
+              <div
+                className="bg-red-500 h-4 rounded-full"
+                style={{ width: `${Math.min(totalCalories / 50, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-lg p-6">
+            <h2 className="text-xl font-semibold mb-4">Workout Minutes</h2>
+            <p className="text-4xl font-bold text-green-500">
+              {totalWorkoutTime}
+            </p>
+            <div className="w-full bg-gray-200 rounded-full h-4 mt-4">
+              <div
+                className="bg-green-500 h-4 rounded-full"
+                style={{ width: `${Math.min(totalWorkoutTime / 3, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        {/* FORM */}
+        <div className="bg-white rounded-3xl shadow-lg p-6 mb-8">
+          <h2 className="text-2xl font-semibold mb-6">Add Fitness Activity</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+              type="date"
+              name="date"
+              value={formData.date}
+              onChange={handleChange}
+              className="border rounded-xl p-3"
+            />
+
+            <input
+              type="number"
+              name="steps"
+              placeholder="Steps"
+              value={formData.steps}
+              onChange={handleChange}
+              className="border rounded-xl p-3"
+            />
+
+            <input
+              type="text"
+              name="workout"
+              placeholder="Workout Type"
+              value={formData.workout}
+              onChange={handleChange}
+              className="border rounded-xl p-3"
+            />
+
+            <input
+              type="number"
+              name="duration"
+              placeholder="Workout Duration (mins)"
+              value={formData.duration}
+              onChange={handleChange}
+              className="border rounded-xl p-3"
+            />
+
+            <input
+              type="number"
+              name="calories"
+              placeholder="Calories Burned"
+              value={formData.calories}
+              onChange={handleChange}
+              className="border rounded-xl p-3"
+            />
+          </div>
+
+          <button
+            onClick={addActivity}
+            className="mt-6 bg-black text-white px-6 py-3 rounded-2xl hover:scale-105 transition"
+          >
+            Add Activity
+          </button>
+        </div>
+
+        {/* ACTIVITY TABLE */}
+        <div className="bg-white rounded-3xl shadow-lg p-6">
+          <h2 className="text-2xl font-semibold mb-6">Activity History</h2>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-gray-100 text-left">
+                  <th className="p-3">Date</th>
+                  <th className="p-3">Steps</th>
+                  <th className="p-3">Workout</th>
+                  <th className="p-3">Duration</th>
+                  <th className="p-3">Calories</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {activities.map((activity, index) => (
+                  <tr key={index} className="border-b hover:bg-gray-50">
+                    <td className="p-3">{activity.date}</td>
+                    <td className="p-3">{activity.steps}</td>
+                    <td className="p-3">{activity.workout}</td>
+                    <td className="p-3">{activity.duration} mins</td>
+                    <td className="p-3">{activity.calories}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* FOOTER */}
+        <div className="text-center mt-8 text-gray-500">
+          Built using React + Tailwind CSS + Local Storage
+        </div>
+      </div>
+    </div>
+  );
+}
